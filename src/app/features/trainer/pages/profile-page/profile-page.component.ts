@@ -18,7 +18,7 @@ function passwordsMatch(group: import('@angular/forms').AbstractControl) {
   selector: 'app-trainer-profile-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PageLoaderComponent, ReactiveFormsModule],
+  imports: [PageLoaderComponent, ReactiveFormsModule, InputFieldComponent],
   templateUrl: './profile-page.component.html',
   styleUrl: './profile-page.component.css',
 })

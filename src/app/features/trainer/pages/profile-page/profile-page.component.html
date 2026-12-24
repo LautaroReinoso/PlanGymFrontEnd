@@ -16,24 +16,27 @@
 
     <form class="profile__form" [formGroup]="form" (ngSubmit)="save()" novalidate>
       <div class="field">
-        <app-input-field label="Nombre" formControlName="nombre" />
+        <gp-input label="Nombre" formControlName="nombre" />
         @if (showError('nombre')) { <small class="field__error">Ingresá tu nombre</small> }
       </div>
       <div class="field">
-        <app-input-field label="Apellido" formControlName="apellido" />
+        <gp-input label="Apellido" formControlName="apellido" />
         @if (showError('apellido')) { <small class="field__error">Ingresá tu apellido</small> }
       </div>
       <div class="field">
-        <app-input-field label="Fecha de nacimiento" type="date" formControlName="fechaNacimiento" />
+        <label class="date-field">
+          <span class="date-field__label">Fecha de nacimiento</span>
+          <input class="date-field__input" type="date" formControlName="fechaNacimiento" />
+        </label>
       </div>
       <div class="field">
-        <app-input-field label="Celular" type="tel" formControlName="cel" />
+        <gp-input label="Celular" type="tel" formControlName="cel" />
       </div>
       <div class="field">
-        <app-input-field label="Dirección" formControlName="direccion" />
+        <gp-input label="Dirección" formControlName="direccion" />
       </div>
       <div class="field">
-        <app-input-field label="Ciudad / Provincia" formControlName="ciudadProvincia" />
+        <gp-input label="Ciudad / Provincia" formControlName="ciudadProvincia" />
       </div>
 
       @if (saved()) { <p class="profile__saved" role="status">Cambios guardados ✓</p> }
@@ -47,19 +50,19 @@
     <h2 class="profile__subtitle">Cambiar contraseña</h2>
     <form class="profile__form" [formGroup]="passwordForm" (ngSubmit)="submitPasswordChange()" novalidate>
       <div class="field">
-        <app-input-field label="Contraseña actual" type="password" formControlName="currentPassword" />
+        <gp-input label="Contraseña actual" type="password" formControlName="currentPassword" />
         @if (showPasswordError('currentPassword')) {
           <small class="field__error">Ingresá tu contraseña actual</small>
         }
       </div>
       <div class="field">
-        <app-input-field label="Nueva contraseña" type="password" formControlName="newPassword" />
+        <gp-input label="Nueva contraseña" type="password" formControlName="newPassword" />
         @if (showPasswordError('newPassword')) {
           <small class="field__error">Mínimo 8 caracteres</small>
         }
       </div>
       <div class="field">
-        <app-input-field label="Confirmar nueva contraseña" type="password" formControlName="confirmPassword" />
+        <gp-input label="Confirmar nueva contraseña" type="password" formControlName="confirmPassword" />
         @if (passwordsMismatch) { <small class="field__error">Las contraseñas no coinciden</small> }
       </div>
 
