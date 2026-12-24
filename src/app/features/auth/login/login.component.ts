@@ -9,7 +9,7 @@
 // ─────────────────────────────────────────────
 
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   FormBuilder,
   ReactiveFormsModule,
@@ -74,8 +74,13 @@ export class LoginComponent {
   // submitted dispara la validación visual en todos los campos
   readonly submitted = signal(false);
 
-  // Los computed leen "submitted" como signal → se recalculan al hacer submit
+  // Los computed leen "submitted" y el valor del form como signals → se recalculan
+  // al hacer submit y al escribir (el form no es un signal)
+  private readonly trainerValue = toSignal(this.trainerForm.valueChanges);
+  private readonly studentValue = toSignal(this.studentForm.valueChanges);
+
   readonly mailError = computed(() => {
+    this.trainerValue();
     if (!this.submitted()) return null;
     const ctrl = this.trainerForm.controls.mail;
     if (ctrl.hasError('required')) return 'El correo es requerido.';
@@ -84,6 +89,7 @@ export class LoginComponent {
   });
 
   readonly passwordError = computed(() => {
+    this.trainerValue();
     if (!this.submitted()) return null;
     const ctrl = this.trainerForm.controls.password;
     if (ctrl.hasError('required'))  return 'La contraseña es requerida.';
@@ -92,6 +98,7 @@ export class LoginComponent {
   });
 
   readonly dniError = computed(() => {
+    this.studentValue();
     if (!this.submitted()) return null;
     const ctrl = this.studentForm.controls.dni;
     if (ctrl.hasError('required')) return 'Ingresá tu DNI.';

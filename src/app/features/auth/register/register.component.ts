@@ -5,7 +5,7 @@
 // ─────────────────────────────────────────────
 
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   FormBuilder,
   ReactiveFormsModule,
@@ -63,7 +63,11 @@ export class RegisterComponent {
   readonly registerOk    = signal(false);   // muestra pantalla de éxito
 
   // ── Errores reactivos ─────────────────────────
+  // Los computed la leen para recalcularse al escribir (el form no es un signal)
+  private readonly formValue = toSignal(this.form.valueChanges);
+
   readonly mailError = computed(() => {
+    this.formValue();
     if (!this.submitted()) return null;
     const ctrl = this.form.controls.mail;
     if (ctrl.hasError('required')) return 'El correo es requerido.';
@@ -72,6 +76,7 @@ export class RegisterComponent {
   });
 
   readonly passwordError = computed(() => {
+    this.formValue();
     if (!this.submitted()) return null;
     const ctrl = this.form.controls.password;
     if (ctrl.hasError('required'))  return 'La contraseña es requerida.';
@@ -80,6 +85,7 @@ export class RegisterComponent {
   });
 
   readonly confirmError = computed(() => {
+    this.formValue();
     if (!this.submitted()) return null;
     const ctrl = this.form.controls.confirmPassword;
     if (ctrl.hasError('required'))          return 'Confirmá tu contraseña.';
