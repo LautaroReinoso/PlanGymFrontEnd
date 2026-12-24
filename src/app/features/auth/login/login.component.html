@@ -29,6 +29,8 @@
       </p>
     </header>
 
+    @if (notice(); as msg) { <p class="login-notice" role="status">{{ msg }}</p> }
+
     <!-- Selector de modo -->
     <div
       class="mode-switch"

@@ -18,11 +18,16 @@ import {
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
-import { AuthService } from '../../../core/auth/services/auth.service';
+import { AuthService, LogoutReason } from '../../../core/auth/services/auth.service';
 import { LOGIN_MODE_KEY } from '../../../core/auth/services/storage.service';
 import { LoginMode } from '../../../core/models/auth/auth.models';
 import { ButtonComponent } from "../../../shared/components/button-component/button-component.component";
 import { InputFieldComponent } from '../../../shared/components/input-field/input-field.component';
+
+// Avisos fijos según ?motivo=… (nunca se muestra texto que venga de la URL)
+const LOGOUT_NOTICES = new Map<string | null, string>([
+  ['clave-cambiada' satisfies LogoutReason, 'Contraseña actualizada. Volvé a ingresar.'],
+]);
 
 @Component({
   selector: 'app-login',
@@ -60,6 +65,11 @@ export class LoginComponent {
   // ── Estado UI ────────────────────────────────
   readonly isLoading    = signal(false);
   readonly errorMessage = signal<string | null>(null);
+
+  // Aviso al volver del cambio de contraseña; se va al intentar ingresar
+  readonly notice = signal<string | null>(
+    LOGOUT_NOTICES.get(this.route.snapshot.queryParamMap.get('motivo')) ?? null
+  );
 
   // submitted dispara la validación visual en todos los campos
   readonly submitted = signal(false);
@@ -118,6 +128,7 @@ export class LoginComponent {
 
     this.isLoading.set(true);
     this.errorMessage.set(null);
+    this.notice.set(null);
 
     const request$ = this.isStudentMode()
       ? this.auth.loginStudent(this.studentForm.getRawValue().dni)

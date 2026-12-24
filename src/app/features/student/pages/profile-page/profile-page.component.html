@@ -33,22 +33,23 @@
           <span class="date-field__label">Fecha de nacimiento</span>
           <input class="date-field__input" type="date" formControlName="fechaNacimiento" />
         </label>
+        @if (hiddenHint('fechaNacimiento'); as msg) { <small class="field__hint">{{ msg }}</small> }
       </div>
 
       <div class="field">
-        <gp-input label="Celular" type="tel" formControlName="cel" />
+        <gp-input label="Celular" type="tel" formControlName="cel" [hint]="hiddenHint('cel')" />
       </div>
 
       <div class="field">
-        <gp-input label="Dirección" formControlName="direccion" />
+        <gp-input label="Dirección" formControlName="direccion" [hint]="hiddenHint('direccion')" />
       </div>
 
       <div class="field">
-        <gp-input label="Ciudad / Provincia" formControlName="ciudadProvincia" />
+        <gp-input label="Ciudad / Provincia" formControlName="ciudadProvincia" [hint]="hiddenHint('ciudadProvincia')" />
       </div>
 
       <div class="field">
-        <gp-input label="Mail (opcional)" type="email" formControlName="mail" />
+        <gp-input label="Mail (opcional)" type="email" formControlName="mail" [hint]="hiddenHint('mail')" />
         @if (mailTaken()) {
           <small class="field__error">Ese mail ya está en uso</small>
         } @else if (showError('mail')) {

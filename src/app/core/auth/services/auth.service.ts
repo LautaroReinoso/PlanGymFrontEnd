@@ -23,6 +23,12 @@ import {
 import { StorageService, STORAGE_KEYS, LOGIN_MODE_KEY } from '../services/storage.service';
 import { ENVIRONMENT } from '../../../../environments/tokens/environment.token';
 
+// Respaldo si el 429 llega sin `message`
+const TOO_MANY_ATTEMPTS = 'Demasiados intentos. Esperá un minuto y probá de nuevo.';
+
+/** Motivos fijos que /login sabe explicar (?motivo=…). */
+export type LogoutReason = 'clave-cambiada';
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
 
@@ -79,13 +85,16 @@ export class AuthService {
   }
 
   // ── Logout ────────────────────────────────────
-  logout(): void {
+  logout(motivo?: LogoutReason): void {
     // El alumno vuelve a SU pantalla de login (antes de limpiar la sesión)
     const wasStudentOnly = this.isStudent() && !this.isTrainer();
 
     this._session.set(null);
     this.storage.clearAll();
-    this.router.navigate(wasStudentOnly ? ['/login', 'alumno'] : ['/login']);
+    this.router.navigate(
+      wasStudentOnly ? ['/login', 'alumno'] : ['/login'],
+      motivo ? { queryParams: { motivo } } : undefined,
+    );
   }
 
   // ── Token ─────────────────────────────────────
@@ -209,6 +218,8 @@ export class AuthService {
     } else if ([400, 401, 403].includes(error.status)) {
       message = error.error?.message
         ?? 'No pudimos ingresar con ese DNI. Consultá con tu entrenador.';
+    } else if (error.status === 429) {
+      message = error.error?.message || TOO_MANY_ATTEMPTS;
     }
     return throwError(() => new Error(message));
   }
@@ -216,7 +227,8 @@ export class AuthService {
   private handleAuthError(error: HttpErrorResponse): Observable<never> {
     let message = 'Error inesperado. Intentá de nuevo.';
     if (error.status === 401) message = 'Credenciales incorrectas.';
-    else if (error.status === 403) message = 'No tenés permisos para acceder.';
+    else if (error.status === 403) message = error.error?.message || 'No tenés permisos para acceder.';
+    else if (error.status === 429) message = error.error?.message || TOO_MANY_ATTEMPTS;
     else if (error.status === 0)   message = 'No se pudo conectar con el servidor.';
     return throwError(() => new Error(message));
   }

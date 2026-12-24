@@ -5,6 +5,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { InputFieldComponent } from '../../../../shared/components/input-field/input-field.component';
 import { TrainerProfile, UpdateTrainerProfileRequest } from '../../models/trainer.models';
 import { TrainerProfileService } from '../../services/trainer-profile.service';
+import { AuthService } from '../../../../core/auth/services/auth.service';
 import { PageLoaderComponent } from '../../../../shared/components/page-loader/page-loader.component';
 
 // Validador simple: newPassword !== confirmPassword
@@ -26,6 +27,7 @@ export class TrainerProfilePageComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly service = inject(TrainerProfileService);
+  private readonly auth = inject(AuthService);
 
   // --- Datos personales ---
   readonly profile = signal<TrainerProfile | null>(null);
@@ -46,7 +48,6 @@ export class TrainerProfilePageComponent {
 
   // --- Contraseña ---
   readonly changingPassword = signal(false);
-  readonly passwordChanged = signal(false);
   readonly passwordError = signal<string | null>(null);
 
   readonly passwordForm = this.fb.group(
@@ -64,7 +65,6 @@ export class TrainerProfilePageComponent {
       this.saved.set(false);
     });
     this.passwordForm.valueChanges.pipe(takeUntilDestroyed()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      this.passwordChanged.set(false);
       this.passwordError.set(null);
     });
     this.load();
@@ -114,9 +114,8 @@ export class TrainerProfilePageComponent {
     const { currentPassword, newPassword } = this.passwordForm.getRawValue();
     this.service.changePassword({ currentPassword, newPassword }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
-        this.changingPassword.set(false);
-        this.passwordChanged.set(true);
-        this.passwordForm.reset({ currentPassword: '', newPassword: '', confirmPassword: '' });
+        // El backend cierra todas las sesiones, incluida esta: /login muestra el aviso
+        this.auth.logout('clave-cambiada');
       },
       error: (err: HttpErrorResponse) => {
         this.changingPassword.set(false);

@@ -507,6 +507,12 @@ POST /auth/login      → { accessToken, tokenType }
 POST /auth/register   → confirmación
 ```
 ⚠️ El campo del token es `accessToken`, no `token`.
+- Errores: `{ status, error, message }` (en `/auth/register`, `{ message, mail }`) con `message` listo para mostrar. Registro lo usa en
+  400/403/409/429; login de entrenador en 403/429; login de alumno en 400/401/403/429. Siempre con texto de respaldo.
+  Un 429 (demasiados intentos) no se reintenta solo.
+- Contraseña nueva (registro, reset, perfil): mínimo 8. El **login** valida 6 a propósito: hay cuentas viejas con claves cortas.
+- `logout(motivo?)`: agrega `?motivo=…` a `/login`, que muestra el aviso fijo de `LOGOUT_NOTICES` (nunca texto de la URL).
+  Hoy solo existe `clave-cambiada`.
 
 ### StudentService
 ```
@@ -574,8 +580,11 @@ GET    /api/student-workouts/my-workout/week?date=     → WeekStatus de la sema
 POST   /api/workout-logs/my/:workoutDayId?date=        → marca hecho (default hoy) → WeekStatus
 DELETE /api/workout-logs/my/:workoutDayId?date=        → desmarca (default hoy) → WeekStatus
 GET    /api/workout-logs/my-history                    → todos los logs (lo usa Mes)
-GET/PUT /api/student/profile (StudentProfileService)
+GET/PUT /api/students/me (StudentProfileService)
 ```
+- **`datosOcultos?: string[]`** en `StudentProfile`: quien entra solo con DNI recibe `mail`, `cel`, `direccion` y
+  `fechaNacimiento` en null; los que sí están cargados vienen nombrados ahí y el perfil muestra el aviso debajo del campo.
+  No se manda en el PUT. Un campo vacío va como null y el backend conserva lo guardado.
 
 ### Semana del alumno — cómo funciona
 El plan (A, B, C…) es un **molde** que se repite cada semana: nunca se marca como completado.
@@ -794,6 +803,12 @@ Ambas páginas reutilizan `login.component.css`. Alumnos: fuera del MVP (se resu
 no mostraba `errorMessage`. Además el botón "+ Nuevo alumno" no limpiaba el error anterior.
 Ahora: `[errorMessage]`, `[isSaving]` y `[showPlansLink]` al modal, el botón usa `openCreateModal()` y
 el texto sale del `message` del 400 del backend (DNI repetido/inválido, límite del plan).
+
+### 20. Perfil del entrenador sin campos (dic-2026)
+La página usaba `<app-input-field>` (no existe; es `gp-input`) y se rompía al abrir: no se podían editar los datos ni cambiar la
+contraseña. Corregido; la fecha usa el input nativo (`.date-field`), igual que el perfil del alumno.
+Al cambiar la contraseña (`PUT /trainers/me/password`) el backend cierra **todas** las sesiones: el front hace
+`auth.logout('clave-cambiada')` y `/login` muestra "Contraseña actualizada. Volvé a ingresar."
 
 ---
 

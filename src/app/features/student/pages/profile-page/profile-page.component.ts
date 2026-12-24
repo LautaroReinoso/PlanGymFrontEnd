@@ -9,6 +9,9 @@ import { StudentProfileService } from '../../services/student-profile.service';
 import { AuthService } from '../../../../core/auth/services/auth.service';
 import { PageLoaderComponent } from '../../../../shared/components/page-loader/page-loader.component';
 
+const HIDDEN_HINT =
+  'Ya está cargado. Lo ocultamos por seguridad; escribí solo si querés cambiarlo.';
+
 @Component({
   selector: 'app-profile-page',
   standalone: true,
@@ -95,6 +98,11 @@ export class ProfilePageComponent {
   showError(name: keyof typeof this.form.controls): boolean {
     const c = this.form.controls[name];
     return c.touched && c.invalid;
+  }
+
+  /** Aviso para los campos cargados que el backend manda ocultos. */
+  hiddenHint(name: keyof typeof this.form.controls): string | null {
+    return this.profile()?.datosOcultos?.includes(name) ? HIDDEN_HINT : null;
   }
 
   private applyProfile(p: StudentProfile): void {

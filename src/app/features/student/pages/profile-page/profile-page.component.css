@@ -16,6 +16,7 @@
 .profile__form { display: flex; flex-direction: column; gap: 14px; }
 .field { display: flex; flex-direction: column; gap: 4px; }
 .field__error { color: var(--color-danger-soft); font-size: var(--text-xs); }
+.field__hint { color: var(--color-muted-light); font-size: var(--text-xs); }
 .profile__saved { color: var(--color-success-soft); font-size: var(--text-sm); margin: 0; }
 
 .btn {

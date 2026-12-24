@@ -67,7 +67,6 @@
       </div>
 
       @if (passwordError(); as msg) { <p class="field__error" role="alert">{{ msg }}</p> }
-      @if (passwordChanged()) { <p class="profile__saved" role="status">Contraseña actualizada ✓</p> }
 
       <button type="submit" class="btn btn--primary" [disabled]="changingPassword()">
         {{ changingPassword() ? 'Cambiando…' : 'Cambiar contraseña' }}

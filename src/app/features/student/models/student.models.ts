@@ -98,9 +98,11 @@ export interface StudentProfile {
   cel: string | null;
   dni: string;
   mail: string | null;
+  /** Campos que SÍ están cargados pero llegan en null (ingreso solo con DNI). */
+  datosOcultos?: string[];
 }
 
-export type UpdateStudentProfileRequest = Omit<StudentProfile, 'id' | 'dni'>;
+export type UpdateStudentProfileRequest = Omit<StudentProfile, 'id' | 'dni' | 'datosOcultos'>;
 // ══════════════════════════════════════════════
 //  SEMANA — GET /api/student-workouts/my-workout/week?date=
 //  POST/DELETE /api/workout-logs/my/{workoutDayId}?date=

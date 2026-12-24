@@ -50,7 +50,7 @@ export class RegisterComponent {
   readonly form = this.fb.nonNullable.group(
     {
       mail:            ['', [Validators.required, Validators.email]],
-      password:        ['', [Validators.required, Validators.minLength(6)]],
+      password:        ['', [Validators.required, Validators.minLength(8)]],
       confirmPassword: ['', [Validators.required]],
     },
     { validators: passwordMatchValidator }
@@ -75,7 +75,7 @@ export class RegisterComponent {
     if (!this.submitted()) return null;
     const ctrl = this.form.controls.password;
     if (ctrl.hasError('required'))  return 'La contraseña es requerida.';
-    if (ctrl.hasError('minlength')) return 'Mínimo 6 caracteres.';
+    if (ctrl.hasError('minlength')) return 'Mínimo 8 caracteres.';
     return null;
   });
 
@@ -108,10 +108,11 @@ export class RegisterComponent {
         },
         error: (err) => {
           this.isLoading.set(false);
-          if (err.status === 409) {
-            this.errorMessage.set('Ya existe una cuenta con ese correo.');
-          } else if (err.status === 0) {
+          if (err.status === 0) {
             this.errorMessage.set('No se pudo conectar con el servidor.');
+          } else if ([400, 403, 409, 429].includes(err.status)) {
+            // El backend manda el mensaje listo para mostrar
+            this.errorMessage.set(err.error?.message || 'Error al registrarse. Intentá de nuevo.');
           } else {
             this.errorMessage.set('Error al registrarse. Intentá de nuevo.');
           }
